@@ -29,10 +29,12 @@ This repo includes a `.devcontainer` setup with Node.js 22, Azure CLI, Azure Dev
    ```bash
    azd auth login
    azd up
-      npm run dev
+   npm run dev
    ```
 
 The container bootstrap script also installs project dependencies automatically.
+
+> Note: Azure Front Door client-side loading currently uses the preview JavaScript provider API exposed by `@azure/app-configuration-provider`.
 
 ## Azure Setup
 
@@ -63,7 +65,10 @@ The container bootstrap script also installs project dependencies automatically.
    # Option A: environment variable
    VITE_AFD_ENDPOINT=https://your-endpoint.z01.azurefd.net npm run dev
 
-   # Option B: edit src/config.ts directly for testing
+   # Option B: put it in .env for local development
+   echo 'VITE_AFD_ENDPOINT=https://your-endpoint.z01.azurefd.net' > .env
+
+   # Option C: edit src/config.ts directly for testing
    ```
 
 ## Deploy Azure resources with azd

@@ -13,7 +13,7 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "@azure/app-configuration-provider": "^2.4.1",
+    "@azure/app-configuration-provider": "^2.5.0-preview",
     "@microsoft/feature-management": "^2.0.0"
   }
 }
