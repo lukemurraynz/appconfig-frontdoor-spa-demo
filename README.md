@@ -1,1 +1,113 @@
-# appconfig-frontdoor-spa-demo
+# Weather Dashboard - Azure App Configuration + Front Door Demo
+
+A minimal Vite/TypeScript SPA that loads configuration and feature flags at runtime from Azure App Configuration via Azure Front Door, instead of using build-time environment variables.
+
+Companion code for the blog post: [Kill Your Build-Time Environment Variables](https://luke.geek.nz/azure/appconfig-frontdoor-spa/)
+
+## Prerequisites
+
+- Node.js 22+
+- Azure subscription
+- Azure App Configuration store (Free or Standard)
+- Azure Front Door profile connected to the App Configuration store
+
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+## Dev Container (recommended)
+
+This repo includes a `.devcontainer` setup with Node.js 22, Azure CLI, Azure Developer CLI (`azd`), and Bicep support.
+
+1. Open the repository in VS Code.
+2. Run **Dev Containers: Reopen in Container**.
+3. After the container finishes setup, run:
+
+   ```bash
+   azd auth login
+   azd up
+   npm --prefix demo run dev
+   ```
+
+The container bootstrap script also installs `demo` dependencies automatically.
+
+## Azure Setup
+
+1. Create an App Configuration store and add these key-values:
+
+   | Key                                       | Value                                    |
+   | ----------------------------------------- | ---------------------------------------- |
+   | `WeatherDashboard:ApiUrl`                 | `https://api.open-meteo.com/v1/forecast` |
+   | `WeatherDashboard:RefreshIntervalSeconds` | `300`                                    |
+   | `WeatherDashboard:Theme`                  | `light`                                  |
+
+2. Add a feature flag:
+
+   ```bash
+   az appconfig feature set --name <your-store> \
+     --feature "WeatherDashboard.ExtendedForecast" -y
+   az appconfig feature enable --name <your-store> \
+     --feature "WeatherDashboard.ExtendedForecast" -y
+   ```
+
+3. Connect Azure Front Door to the App Configuration store:
+   - Key filter: `WeatherDashboard:*`
+   - Feature flag filter: `WeatherDashboard.*`
+
+4. Set the Front Door endpoint URL:
+
+   ```bash
+   # Option A: environment variable
+   VITE_AFD_ENDPOINT=https://your-endpoint.z01.azurefd.net npm run dev
+
+   # Option B: edit src/config.ts directly for testing
+   ```
+
+## Deploy Azure resources with azd
+
+This repository now includes `azd` infrastructure so you can provision the demo resources in one go:
+
+1. From the repository root (`2026-04-02-appconfig-frontdoor-spa`), run:
+
+   ```bash
+   azd up
+   ```
+
+2. `azd` provisions:
+   - Azure App Configuration
+   - Azure Front Door Standard profile, endpoint, origin group, origin, and route
+   - Managed identity + `App Configuration Data Reader` role assignment for Front Door
+
+3. A post-provision hook seeds demo key-values and feature flags automatically:
+   - `WeatherDashboard:ApiUrl`
+   - `WeatherDashboard:RefreshIntervalSeconds`
+   - `WeatherDashboard:Theme`
+   - `WeatherDashboard.ExtendedForecast` (enabled)
+
+4. After `azd up`, copy the `FRONTDOOR_ENDPOINT` output into `VITE_AFD_ENDPOINT` and run locally.
+
+> Notes:
+>
+> - Front Door + App Configuration integration is currently preview and may require relevant resource providers to be registered in your subscription.
+> - If you need a different region, set `AZURE_LOCATION` before `azd up`.
+
+## Docker
+
+```bash
+docker build -t weather-dashboard .
+docker run -p 8080:80 weather-dashboard
+```
+
+No build args needed. The same image works in every environment.
+
+## What This Demonstrates
+
+- **Runtime config fetch**: Configuration arrives as an HTTP response, not compiled constants
+- **Single build artifact**: The Docker image is identical across dev/staging/prod
+- **Live config updates**: Change values in the Azure portal; the app picks them up on the next refresh interval
+- **No auth required from the browser**: Front Door handles authentication to App Configuration via managed identity
+- **Feature flags**: Toggle the extended forecast section on/off from the Azure portal without redeploying
+- **Works on Static Web Apps**: Pure client-side fetch; no server runtime needed
