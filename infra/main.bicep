@@ -15,8 +15,8 @@ param sharedFrontDoorProfileName string = ''
 @description('Optional resource group containing the shared Azure Front Door profile. Defaults to the current resource group when omitted.')
 param sharedFrontDoorResourceGroupName string = ''
 
-@description('Optional subscription containing the shared Azure Front Door profile.')
-param sharedFrontDoorSubscriptionId string = subscription().subscriptionId
+@description('Optional subscription containing the shared Azure Front Door profile. Defaults to the current deployment subscription when empty.')
+param sharedFrontDoorSubscriptionId string = ''
 
 var suffix = toLower(uniqueString(subscription().subscriptionId, resourceGroup().id, environmentName))
 var environmentToken = take(replace(replace(toLower(environmentName), '_', '-'), '.', '-'), 12)
@@ -27,7 +27,8 @@ var frontDoorProfileName = useSharedFrontDoorProfile ? sharedFrontDoorProfileNam
 var frontDoorProfileResourceGroupName = !empty(sharedFrontDoorResourceGroupName)
   ? sharedFrontDoorResourceGroupName
   : resourceGroup().name
-var frontDoorProfileSubscriptionId = useSharedFrontDoorProfile
+// Resolve the subscription: an explicit override takes precedence; otherwise use the current deployment subscription.
+var frontDoorProfileSubscriptionId = !empty(sharedFrontDoorSubscriptionId)
   ? sharedFrontDoorSubscriptionId
   : subscription().subscriptionId
 var frontDoorEndpointName = 'ep2-${take(suffix, 18)}'

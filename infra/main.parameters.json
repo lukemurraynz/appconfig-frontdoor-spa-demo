@@ -7,6 +7,15 @@
         },
         "location": {
             "value": "${AZURE_LOCATION}"
+        },
+        "sharedFrontDoorProfileName": {
+            "value": "${SHARED_FRONTDOOR_PROFILE_NAME}"
+        },
+        "sharedFrontDoorResourceGroupName": {
+            "value": "${SHARED_FRONTDOOR_RESOURCE_GROUP_NAME}"
+        },
+        "sharedFrontDoorSubscriptionId": {
+            "value": "${SHARED_FRONTDOOR_SUBSCRIPTION_ID}"
         }
     }
 }
