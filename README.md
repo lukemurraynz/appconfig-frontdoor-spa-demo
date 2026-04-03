@@ -91,6 +91,11 @@ This repository now includes `azd` infrastructure so you can provision the demo 
    - `WeatherDashboard:RefreshIntervalSeconds`
    - `WeatherDashboard:Theme`
    - `WeatherDashboard.ExtendedForecast` (enabled)
+   - `WeatherDashboard.NewCardLayout` (environment-dependent)
+
+   Environment profiles are applied automatically during post-provision:
+   - `dev`: `Theme=light`, `RefreshIntervalSeconds=300`, `ExtendedForecast=ON`, `NewCardLayout=OFF`
+   - `staging`: `Theme=dark`, `RefreshIntervalSeconds=120`, `ExtendedForecast=OFF`, `NewCardLayout=ON`
 
 4. After `azd up`, open the deployed Front Door endpoint and use the app immediately.
    - The deployed SPA now defaults to its own origin (Front Door) for runtime config fetch.
@@ -118,4 +123,23 @@ No build args needed. The same image works in every environment.
 - **Live config updates**: Change values in the Azure portal; the app picks them up on the next refresh interval
 - **No auth required from the browser**: Front Door handles authentication to App Configuration via managed identity
 - **Feature flags**: Toggle the extended forecast section on/off from the Azure portal without redeploying
+- **Progressive rollout**: `WeatherDashboard.NewCardLayout` lets you roll out and roll back visual changes instantly
 - **Works on Static Web Apps**: Pure client-side fetch; no server runtime needed
+
+## Demo workflows
+
+### Same build, multiple environments
+
+Build once and deploy the exact same SPA artifact to two environments:
+
+```bash
+bash scripts/deploy-same-build-multi-env.sh dev staging
+```
+
+### Live toggle demo (no redeploy)
+
+Apply runtime config/flag changes and verify values are read through Front Door:
+
+```bash
+bash scripts/demo-live-toggle.sh
+```

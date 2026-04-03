@@ -35,9 +35,12 @@ async function refreshWeather(config: AppConfig) {
 
   try {
     const weather = await fetchWeather(config);
+    const useNewCardLayout = await config.featureManager.isEnabled(
+      "WeatherDashboard.NewCardLayout"
+    );
 
     weatherEl.innerHTML = `
-      <div class="weather-card">
+      <div class="weather-card ${useNewCardLayout ? "layout-modern" : "layout-classic"}">
         <h2>${getWeatherEmoji(weather.weatherCode)} Auckland, NZ</h2>
         <p class="temp">${weather.temperature}°C</p>
         <p>Wind: ${weather.windSpeed} km/h</p>
@@ -55,15 +58,15 @@ async function refreshWeather(config: AppConfig) {
         <h3>3-Day Forecast</h3>
         <div class="forecast-row">
           ${forecast
-            .map(
-              (day) => `
+          .map(
+            (day) => `
             <div class="forecast-card">
               <p class="meta">${day.date}</p>
               <p>${getWeatherEmoji(day.weatherCode)}</p>
               <p>${day.tempMax}° / ${day.tempMin}°</p>
             </div>`
-            )
-            .join("")}
+          )
+          .join("")}
         </div>
       `;
       forecastEl.style.display = "block";
@@ -73,7 +76,8 @@ async function refreshWeather(config: AppConfig) {
 
     statusEl.textContent =
       `Last refresh: ${new Date().toLocaleTimeString()} | ` +
-      `Extended forecast: ${showForecast ? "ON" : "OFF"} (feature flag)`;
+      `Extended forecast: ${showForecast ? "ON" : "OFF"} | ` +
+      `New card layout: ${useNewCardLayout ? "ON" : "OFF"} (feature flags)`;
   } catch (error) {
     statusEl.textContent = `Weather fetch failed: ${error}`;
   }

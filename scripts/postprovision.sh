@@ -34,6 +34,32 @@ if [[ -n "$CONNECTION_STRING" ]]; then
   APP_CONFIG_ARGS=(--connection-string "$CONNECTION_STRING")
 fi
 
+ENV_NAME="${AZURE_ENV_NAME:-dev}"
+
+THEME_VALUE="light"
+REFRESH_VALUE="300"
+EXTENDED_FORECAST_STATE="enable"
+NEW_LAYOUT_STATE="disable"
+
+case "$ENV_NAME" in
+  staging)
+    THEME_VALUE="dark"
+    REFRESH_VALUE="120"
+    EXTENDED_FORECAST_STATE="disable"
+    NEW_LAYOUT_STATE="enable"
+    ;;
+  dev)
+    ;;
+  *)
+    THEME_VALUE="light"
+    REFRESH_VALUE="240"
+    EXTENDED_FORECAST_STATE="enable"
+    NEW_LAYOUT_STATE="disable"
+    ;;
+esac
+
+echo "Applying environment profile for '${ENV_NAME}': theme=${THEME_VALUE}, refresh=${REFRESH_VALUE}, extendedForecast=${EXTENDED_FORECAST_STATE}, newCardLayout=${NEW_LAYOUT_STATE}"
+
 az appconfig kv set \
   "${APP_CONFIG_ARGS[@]}" \
   --key "WeatherDashboard:ApiUrl" \
@@ -44,14 +70,14 @@ az appconfig kv set \
 az appconfig kv set \
   "${APP_CONFIG_ARGS[@]}" \
   --key "WeatherDashboard:RefreshIntervalSeconds" \
-  --value "300" \
+  --value "${REFRESH_VALUE}" \
   --yes \
   --only-show-errors
 
 az appconfig kv set \
   "${APP_CONFIG_ARGS[@]}" \
   --key "WeatherDashboard:Theme" \
-  --value "light" \
+  --value "${THEME_VALUE}" \
   --yes \
   --only-show-errors
 
@@ -61,10 +87,38 @@ az appconfig feature set \
   --yes \
   --only-show-errors
 
-az appconfig feature enable \
+az appconfig feature set \
   "${APP_CONFIG_ARGS[@]}" \
-  --feature "WeatherDashboard.ExtendedForecast" \
+  --feature "WeatherDashboard.NewCardLayout" \
   --yes \
   --only-show-errors
+
+if [[ "$EXTENDED_FORECAST_STATE" == "enable" ]]; then
+  az appconfig feature enable \
+    "${APP_CONFIG_ARGS[@]}" \
+    --feature "WeatherDashboard.ExtendedForecast" \
+    --yes \
+    --only-show-errors
+else
+  az appconfig feature disable \
+    "${APP_CONFIG_ARGS[@]}" \
+    --feature "WeatherDashboard.ExtendedForecast" \
+    --yes \
+    --only-show-errors
+fi
+
+if [[ "$NEW_LAYOUT_STATE" == "enable" ]]; then
+  az appconfig feature enable \
+    "${APP_CONFIG_ARGS[@]}" \
+    --feature "WeatherDashboard.NewCardLayout" \
+    --yes \
+    --only-show-errors
+else
+  az appconfig feature disable \
+    "${APP_CONFIG_ARGS[@]}" \
+    --feature "WeatherDashboard.NewCardLayout" \
+    --yes \
+    --only-show-errors
+fi
 
 echo "App Configuration seed complete."
