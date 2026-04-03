@@ -100,6 +100,7 @@ This repository now includes `azd` infrastructure so you can provision the demo 
 >
 > - Front Door + App Configuration integration is currently preview and may require relevant resource providers to be registered in your subscription.
 > - If you need a different region, set `AZURE_LOCATION` before `azd up`.
+> - `Microsoft.Web/staticSites` is only available in a subset of regions. If `AZURE_LOCATION` is unsupported (for example `newzealandnorth`), this template automatically falls back Static Web Apps to `eastasia` while keeping other regional resources in your selected region.
 
 ## Docker
 

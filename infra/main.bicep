@@ -14,6 +14,17 @@ var appConfigName = 'appcs${take(suffix, 18)}'
 var staticWebAppName = 'swa-${take(suffix, 18)}'
 var frontDoorProfileName = 'afd-${take(suffix, 18)}'
 var frontDoorEndpointName = 'ep-${take(suffix, 18)}'
+var staticWebAppSupportedLocations = [
+  'westus2'
+  'centralus'
+  'eastus2'
+  'westeurope'
+  'eastasia'
+]
+var normalizedLocation = toLower(location)
+var staticWebAppLocation = contains(staticWebAppSupportedLocations, normalizedLocation)
+  ? normalizedLocation
+  : 'eastasia'
 
 resource appConfig 'Microsoft.AppConfiguration/configurationStores@2024-05-01' = {
   name: appConfigName
@@ -26,7 +37,7 @@ resource appConfig 'Microsoft.AppConfiguration/configurationStores@2024-05-01' =
 
 resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
   name: staticWebAppName
-  location: location
+  location: staticWebAppLocation
   sku: {
     name: 'Standard'
     tier: 'Standard'
@@ -188,3 +199,4 @@ resource appConfigReaderRoleAssignment 'Microsoft.Authorization/roleAssignments@
 output FRONTDOOR_ENDPOINT string = 'https://${frontDoorEndpoint.properties.hostName}'
 output APP_CONFIG_NAME string = appConfig.name
 output STATIC_WEB_APP_NAME string = staticWebApp.name
+output STATIC_WEB_APP_LOCATION string = staticWebAppLocation
