@@ -132,9 +132,10 @@ Leave the `SHARED_FRONTDOOR_*` vars unset (or empty) and `azd provision` creates
 
 > Notes:
 >
-> - Front Door + App Configuration integration is currently preview and may require relevant resource providers to be registered in your subscription.
+> - Front Door + App Configuration integration is currently preview and may require relevant resource providers (`Microsoft.Cdn`, `Microsoft.AppConfiguration`) to be registered in your subscription.
 > - If you need a different region, set `AZURE_LOCATION` before `azd up`.
 > - `Microsoft.Web/staticSites` is only available in a subset of regions. If `AZURE_LOCATION` is unsupported (for example `newzealandnorth`), this template automatically falls back Static Web Apps to `eastasia` while keeping other regional resources in your selected region.
+> - The Front Door config route exposes `/kv/*` broadly. The client SDK scopes the actual keys fetched via the `keyFilter: "WeatherDashboard:*"` selector at query time. In production, consider narrowing the route pattern to a specific key prefix to prevent other keys from being accessible through the Front Door endpoint. See [Microsoft docs on filter configuration](https://learn.microsoft.com/en-us/azure/azure-app-configuration/how-to-connect-azure-front-door#endpoint-configuration-settings) for details.
 
 ## Docker
 
