@@ -11,10 +11,18 @@ export interface AppConfig {
   featureManager: FeatureManager;
 }
 
-const AFD_ENDPOINT =
-  import.meta.env.VITE_AFD_ENDPOINT ??
-  (typeof window !== "undefined" ? window.location.origin : undefined) ??
-  "https://weather-config-xxxxxxxxx.z01.azurefd.net";
+const isBrowser = typeof window !== "undefined";
+const isLocalDev =
+  isBrowser &&
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1");
+
+const AFD_ENDPOINT = isLocalDev
+  ? import.meta.env.VITE_AFD_ENDPOINT ?? window.location.origin
+  : isBrowser
+    ? window.location.origin
+    : import.meta.env.VITE_AFD_ENDPOINT ??
+      "https://weather-config-xxxxxxxxx.z01.azurefd.net";
 
 export async function loadConfig(): Promise<AppConfig> {
   const settingsMap = await loadFromAzureFrontDoor(AFD_ENDPOINT, {

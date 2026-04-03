@@ -135,31 +135,6 @@ resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' =
     weight: 1000
   }
 }
-
-resource webRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
-  parent: frontDoorEndpoint
-  name: 'web-route'
-  dependsOn: [
-    webOrigin
-  ]
-  properties: {
-    enabledState: 'Enabled'
-    forwardingProtocol: 'MatchRequest'
-    httpsRedirect: 'Enabled'
-    linkToDefaultDomain: 'Enabled'
-    originGroup: {
-      id: webOriginGroup.id
-    }
-    patternsToMatch: [
-      '/*'
-    ]
-    supportedProtocols: [
-      'Http'
-      'Https'
-    ]
-  }
-}
-
 resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
   parent: frontDoorEndpoint
   name: 'appconfig-route'
@@ -179,6 +154,32 @@ resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
       '/kv/*'
       '/labels'
       '/labels/*'
+    ]
+    supportedProtocols: [
+      'Http'
+      'Https'
+    ]
+  }
+}
+
+resource webRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
+  parent: frontDoorEndpoint
+  name: 'web-route'
+  dependsOn: [
+    webOrigin
+    configRoute
+  ]
+  properties: {
+    enabledState: 'Enabled'
+    forwardingProtocol: 'MatchRequest'
+    httpsRedirect: 'Enabled'
+    linkToDefaultDomain: 'Enabled'
+    originGroup: {
+      id: webOriginGroup.id
+    }
+    patternsToMatch: [
+      '/'
+      '/*'
     ]
     supportedProtocols: [
       'Http'
