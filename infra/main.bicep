@@ -26,11 +26,16 @@ var staticWebAppLocation = contains(staticWebAppSupportedLocations, normalizedLo
   ? normalizedLocation
   : 'eastasia'
 
-resource appConfig 'Microsoft.AppConfiguration/configurationStores@2024-05-01' = {
+resource appConfig 'Microsoft.AppConfiguration/configurationStores@2025-06-01-preview' = {
   name: appConfigName
   location: location
   sku: {
     name: 'standard'
+  }
+  properties: {
+    azureFrontDoor: {
+      resourceId: frontDoorProfile.id
+    }
   }
   tags: tags
 }
@@ -107,6 +112,10 @@ resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
   parent: frontDoorProfile
   name: 'config-origins'
   properties: {
+    authentication: {
+      type: 'SystemAssignedIdentity'
+      scope: 'https://appconfig.azure.com/.default'
+    }
     healthProbeSettings: {
       probeIntervalInSeconds: 120
       probePath: '/health'
@@ -143,7 +152,7 @@ resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
   ]
   properties: {
     enabledState: 'Enabled'
-    forwardingProtocol: 'MatchRequest'
+    forwardingProtocol: 'HttpsOnly'
     httpsRedirect: 'Enabled'
     linkToDefaultDomain: 'Enabled'
     originGroup: {
