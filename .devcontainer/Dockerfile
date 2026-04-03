@@ -1,5 +1,8 @@
 FROM mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
 
+# Ensure the expected non-root devcontainer user exists (required by remoteUser in devcontainer.json)
+RUN if ! id -u vscode >/dev/null 2>&1; then useradd -m -s /bin/bash vscode; fi
+
 # Install Azure CLI and supporting packages
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
