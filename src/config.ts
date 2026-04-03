@@ -13,6 +13,7 @@ export interface AppConfig {
 
 const AFD_ENDPOINT =
   import.meta.env.VITE_AFD_ENDPOINT ??
+  (typeof window !== "undefined" ? window.location.origin : undefined) ??
   "https://weather-config-xxxxxxxxx.z01.azurefd.net";
 
 export async function loadConfig(): Promise<AppConfig> {

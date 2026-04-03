@@ -92,7 +92,9 @@ This repository now includes `azd` infrastructure so you can provision the demo 
    - `WeatherDashboard:Theme`
    - `WeatherDashboard.ExtendedForecast` (enabled)
 
-4. After `azd up`, copy the `FRONTDOOR_ENDPOINT` output into `VITE_AFD_ENDPOINT` and run locally.
+4. After `azd up`, open the deployed Front Door endpoint and use the app immediately.
+   - The deployed SPA now defaults to its own origin (Front Door) for runtime config fetch.
+   - You only need to set `VITE_AFD_ENDPOINT` when running `npm run dev` locally.
 
 > Notes:
 >
