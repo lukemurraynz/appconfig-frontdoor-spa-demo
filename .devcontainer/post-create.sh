@@ -22,10 +22,19 @@ fi
 
 if [ -n "$PROJECT_DIR" ]; then
 	echo "[devcontainer] Installing npm dependencies in '$PROJECT_DIR'..."
+	set +e
 	if [ "$PROJECT_DIR" = "." ]; then
 		npm install
+		NPM_EXIT=$?
 	else
 		npm --prefix "$PROJECT_DIR" install
+		NPM_EXIT=$?
+	fi
+	set -e
+
+	if [ "$NPM_EXIT" -ne 0 ]; then
+		echo "[devcontainer] Warning: npm install failed (exit code $NPM_EXIT)." >&2
+		echo "[devcontainer] Continuing setup so the container is usable." >&2
 	fi
 fi
 
