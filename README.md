@@ -81,7 +81,7 @@ This repository now includes `azd` infrastructure so you can provision the demo 
    azd up
    ```
 
-2. `azd` provisions:
+2. `azd` provisions for a single environment:
    - Azure App Configuration
    - Azure Front Door Standard profile, endpoint, origin group, origin, and route
    - Managed identity + `App Configuration Data Reader` role assignment for Front Door
@@ -128,13 +128,25 @@ No build args needed. The same image works in every environment.
 
 ## Demo workflows
 
-### Same build, multiple environments
+### Same build, multiple environments on one shared Front Door profile
 
-Build once and deploy the exact same SPA artifact to two environments:
+Build once and deploy the exact same SPA artifact to two environments while keeping:
+
+- separate Static Web Apps
+- separate App Configuration stores
+- one shared Azure Front Door profile with a dedicated endpoint per environment
 
 ```bash
 bash scripts/deploy-same-build-multi-env.sh dev staging
 ```
+
+How it works:
+
+- the first environment (`dev` by default) provisions the shared Front Door profile
+- the second environment (`staging` by default) provisions its own Static Web App and App Configuration store, but attaches them to the same Front Door profile through a separate endpoint
+- the SPA still reads runtime configuration from its own environment's App Configuration store through its own Front Door endpoint
+
+This keeps the demo production-shaped: one shared edge, multiple isolated environment backends, one application build.
 
 ### Live toggle demo (no redeploy)
 
