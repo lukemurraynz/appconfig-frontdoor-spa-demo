@@ -29,10 +29,10 @@ This repo includes a `.devcontainer` setup with Node.js 22, Azure CLI, Azure Dev
    ```bash
    azd auth login
    azd up
-   npm --prefix demo run dev
+      npm run dev
    ```
 
-The container bootstrap script also installs `demo` dependencies automatically.
+The container bootstrap script also installs project dependencies automatically.
 
 ## Azure Setup
 
@@ -70,7 +70,7 @@ The container bootstrap script also installs `demo` dependencies automatically.
 
 This repository now includes `azd` infrastructure so you can provision the demo resources in one go:
 
-1. From the repository root (`2026-04-02-appconfig-frontdoor-spa`), run:
+1. From the repository root (`appconfig-frontdoor-spa-demo`), run:
 
    ```bash
    azd up

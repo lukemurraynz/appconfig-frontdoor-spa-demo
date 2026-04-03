@@ -24,10 +24,18 @@ if [ -n "$PROJECT_DIR" ]; then
 	echo "[devcontainer] Installing npm dependencies in '$PROJECT_DIR'..."
 	set +e
 	if [ "$PROJECT_DIR" = "." ]; then
-		npm install
+		if [ -f "package-lock.json" ]; then
+			npm ci
+		else
+			npm install
+		fi
 		NPM_EXIT=$?
 	else
-		npm --prefix "$PROJECT_DIR" install
+		if [ -f "$PROJECT_DIR/package-lock.json" ]; then
+			npm --prefix "$PROJECT_DIR" ci
+		else
+			npm --prefix "$PROJECT_DIR" install
+		fi
 		NPM_EXIT=$?
 	fi
 	set -e
