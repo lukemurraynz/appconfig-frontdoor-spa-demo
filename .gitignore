@@ -5,3 +5,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Generated ARM templates from Bicep (build artifacts)
+infra/main.json
+infra/modules/frontdoor-environment.json

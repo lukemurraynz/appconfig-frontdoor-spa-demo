@@ -18,11 +18,11 @@ param staticWebAppHostName string
 @description('Hostname of the Azure App Configuration origin.')
 param appConfigHostName string
 
-resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-06-01' existing = {
+resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-04-15' existing = {
   name: frontDoorProfileName
 }
 
-resource frontDoorEndpoint 'Microsoft.Cdn/profiles/afdEndpoints@2025-06-01' = {
+resource frontDoorEndpoint 'Microsoft.Cdn/profiles/afdEndpoints@2024-09-01' = {
   parent: frontDoorProfile
   name: frontDoorEndpointName
   location: 'global'
@@ -32,7 +32,7 @@ resource frontDoorEndpoint 'Microsoft.Cdn/profiles/afdEndpoints@2025-06-01' = {
   }
 }
 
-resource webOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
+resource webOriginGroup 'Microsoft.Cdn/profiles/originGroups@2024-09-01' = {
   parent: frontDoorProfile
   name: webOriginGroupName
   properties: {
@@ -51,7 +51,7 @@ resource webOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
   }
 }
 
-resource webOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' = {
+resource webOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2024-09-01' = {
   parent: webOriginGroup
   name: 'swa-origin'
   properties: {
@@ -65,19 +65,15 @@ resource webOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' = {
   }
 }
 
-resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
+resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2024-09-01' = {
   parent: frontDoorProfile
   name: configOriginGroupName
   properties: {
-    authentication: {
-      type: 'SystemAssignedIdentity'
-      scope: 'https://appconfig.azure.com/.default'
-    }
     healthProbeSettings: {
       probeIntervalInSeconds: 120
-      probePath: '/health'
+      probePath: '/'
       probeProtocol: 'Https'
-      probeRequestType: 'GET'
+      probeRequestType: 'HEAD'
     }
     loadBalancingSettings: {
       additionalLatencyInMilliseconds: 0
@@ -88,7 +84,7 @@ resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
   }
 }
 
-resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' = {
+resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2024-09-01' = {
   parent: configOriginGroup
   name: 'appconfig-origin'
   properties: {
@@ -102,7 +98,7 @@ resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' =
   }
 }
 
-resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
+resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2024-09-01' = {
   parent: frontDoorEndpoint
   name: 'appconfig-route'
   dependsOn: [
@@ -129,7 +125,7 @@ resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
   }
 }
 
-resource webRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
+resource webRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2024-09-01' = {
   parent: frontDoorEndpoint
   name: 'web-route'
   dependsOn: [

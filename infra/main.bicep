@@ -46,17 +46,13 @@ var staticWebAppLocation = contains(staticWebAppSupportedLocations, normalizedLo
   ? normalizedLocation
   : 'eastasia'
 
-resource appConfig 'Microsoft.AppConfiguration/configurationStores@2025-06-01-preview' = {
+resource appConfig 'Microsoft.AppConfiguration/configurationStores@2024-05-01' = {
   name: appConfigName
   location: location
   sku: {
     name: 'standard'
   }
-  properties: {
-    azureFrontDoor: {
-      resourceId: frontDoorProfileRef.id
-    }
-  }
+  properties: {}
   tags: tags
 }
 
@@ -73,7 +69,7 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
   })
 }
 
-resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-06-01' = if (!useSharedFrontDoorProfile) {
+resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-04-15' = if (!useSharedFrontDoorProfile) {
   name: frontDoorProfileName
   location: 'global'
   sku: {
@@ -85,7 +81,7 @@ resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-06-01' = if (!useSharedFr
   tags: tags
 }
 
-resource frontDoorProfileRef 'Microsoft.Cdn/profiles@2025-06-01' existing = {
+resource frontDoorProfileRef 'Microsoft.Cdn/profiles@2025-04-15' existing = {
   name: frontDoorProfileName
   scope: resourceGroup(frontDoorProfileSubscriptionId, frontDoorProfileResourceGroupName)
 }
