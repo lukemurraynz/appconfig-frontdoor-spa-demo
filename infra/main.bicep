@@ -46,13 +46,22 @@ var staticWebAppLocation = contains(staticWebAppSupportedLocations, normalizedLo
   ? normalizedLocation
   : 'eastasia'
 
-resource appConfig 'Microsoft.AppConfiguration/configurationStores@2024-05-01' = {
+resource appConfig 'Microsoft.AppConfiguration/configurationStores@2025-06-01-preview' = {
   name: appConfigName
   location: location
+  dependsOn: useSharedFrontDoorProfile
+    ? []
+    : [
+        frontDoorProfile
+      ]
   sku: {
     name: 'standard'
   }
-  properties: {}
+  properties: {
+    azureFrontDoor: {
+      resourceId: frontDoorProfileRef.id
+    }
+  }
   tags: tags
 }
 

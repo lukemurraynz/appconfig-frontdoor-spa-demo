@@ -183,4 +183,3 @@ Apply runtime config/flag changes and verify values are read through Front Door:
 
 ```bash
 bash scripts/demo-live-toggle.sh
-```

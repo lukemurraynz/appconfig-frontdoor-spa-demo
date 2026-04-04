@@ -65,10 +65,14 @@ resource webOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2024-09-01' = {
   }
 }
 
-resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2024-09-01' = {
+resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2025-06-01' = {
   parent: frontDoorProfile
   name: configOriginGroupName
   properties: {
+    authentication: {
+      type: 'SystemAssignedIdentity'
+      scope: 'https://appconfig.azure.com/.default'
+    }
     healthProbeSettings: {
       probeIntervalInSeconds: 120
       probePath: '/'
@@ -84,7 +88,7 @@ resource configOriginGroup 'Microsoft.Cdn/profiles/originGroups@2024-09-01' = {
   }
 }
 
-resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2024-09-01' = {
+resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2025-06-01' = {
   parent: configOriginGroup
   name: 'appconfig-origin'
   properties: {
@@ -98,7 +102,7 @@ resource configOrigin 'Microsoft.Cdn/profiles/originGroups/origins@2024-09-01' =
   }
 }
 
-resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2024-09-01' = {
+resource configRoute 'Microsoft.Cdn/profiles/afdEndpoints/routes@2025-06-01' = {
   parent: frontDoorEndpoint
   name: 'appconfig-route'
   dependsOn: [
