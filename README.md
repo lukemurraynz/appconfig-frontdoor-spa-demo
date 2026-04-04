@@ -135,7 +135,7 @@ Leave the `SHARED_FRONTDOOR_*` vars unset (or empty) and `azd provision` creates
 > - Front Door + App Configuration integration is currently preview and may require relevant resource providers (`Microsoft.Cdn`, `Microsoft.AppConfiguration`) to be registered in your subscription.
 > - If you need a different region, set `AZURE_LOCATION` before `azd up`.
 > - `Microsoft.Web/staticSites` is only available in a subset of regions. If `AZURE_LOCATION` is unsupported (for example `newzealandnorth`), this template automatically falls back Static Web Apps to `eastasia` while keeping other regional resources in your selected region.
-> - The Front Door config route exposes `/kv/*` broadly. The client SDK scopes the actual keys fetched via the `keyFilter: "WeatherDashboard:*"` selector at query time. In production, consider narrowing the route pattern to a specific key prefix to prevent other keys from being accessible through the Front Door endpoint. See [Microsoft docs on filter configuration](https://learn.microsoft.com/en-us/azure/azure-app-configuration/how-to-connect-azure-front-door#endpoint-configuration-settings) for details.
+> - The Front Door config route exposes `/kv/*` broadly. The client SDK scopes the actual keys fetched via the `keyFilter: "WeatherDashboard:*"` selector at query time. In production, consider narrowing the route pattern to a specific key prefix to prevent other keys from being accessible through the Front Door endpoint. See [Microsoft docs on filter configuration](https://learn.microsoft.com/azure/azure-app-configuration/how-to-connect-azure-front-door?WT.mc_id=AZ-MVP-5004796#endpoint-configuration-settings) for details.
 
 ## Docker
 
@@ -155,6 +155,17 @@ No build args needed. The same image works in every environment.
 - **Feature flags**: Toggle the extended forecast section on/off from the Azure portal without redeploying
 - **Progressive rollout**: `WeatherDashboard.NewCardLayout` lets you roll out and roll back visual changes instantly
 - **Works on Static Web Apps**: Pure client-side fetch; no server runtime needed
+
+## Why this demo uses Front Door (instead of direct App Configuration access)
+
+This project intentionally fetches App Configuration through Azure Front Door from the browser.
+
+- A static SPA has no trusted backend to hold secrets or broker tokens.
+- Direct browser access to App Configuration would require exposing credentials or adding a separate backend service.
+- Front Door can authenticate to App Configuration with managed identity and keeps that trust boundary server-side.
+- This preserves the demo goal: one immutable build artifact, environment-specific runtime config, and feature-flag control without redeploys.
+
+In short: Front Door is what makes this runtime-config pattern work securely for a pure static frontend.
 
 ## Demo workflows
 
